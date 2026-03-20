@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Review Page</title>
+    <link rel="stylesheet" href="reviewPage.css">
+    <script src="js/review.js" defer></script>
+
+</head>
+<body>
+
+<!-- Header -->
+<header>
+</header>
+
+<!-- Content -->
+<main class="container">
+    <div class="reviewBox">
+    	<a href="homepage.html" class="closeButton">×</a>
+        <div class="food-select-container">
+        	<label for="diningHallSelect">Select Dining Hall:</label>
+        	  <select id="diningHallSelect" class="dh-select">
+                <option value="">Choose a dining hall</option>
+                <option value="1">Everybody’s Kitchen</option>
+                <option value="2">Parkside Restaurant Grill</option>
+                <option value="3">USC Village Dining Hall</option>
+              </select>
+              <br>
+            <label for="foodSelect">Select Food Item:</label>
+            <select id="foodSelect" class="food-select">
+                <option value=""> Choose a food item </option>
+            </select>
+        </div>
+        
+        <textarea class="reviewTextbox" placeholder="Write your review..."></textarea>
+        
+        <div class="stars-container" id="starsContainer">
+            <span class="star" data-value="1">&#9733;</span>
+            <span class="star" data-value="2">&#9733;</span>
+    		<span class="star" data-value="3">&#9733;</span>
+    		<span class="star" data-value="4">&#9733;</span>
+    		<span class="star" data-value="5">&#9733;</span>
+        </div>
+
+        <div class="buttonGroup">
+            <button class="postButton" id="postButton">Post</button>
+            <button class="discardButton" id="discardButton">Discard</button>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

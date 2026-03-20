@@ -1,0 +1,101 @@
+DROP DATABASE IF EXISTS 201ProjectDB;
+CREATE DATABASE 201ProjectDB;
+USE 201ProjectDB;
+
+DROP TABLE IF EXISTS DiningHalls;
+DROP TABLE IF EXISTS Menus;
+DROP TABLE IF EXISTS Foods;
+DROP TABLE IF EXISTS Categories;
+DROP TABLE IF EXISTS Users;
+DROP TABLE IF EXISTS Reviews;
+DROP TABLE IF EXISTS Roles;
+
+-- Many-to-many tables
+DROP TABLE IF EXISTS Food_Category;
+DROP TABLE IF EXISTS User_Role;
+DROP TABLE IF EXISTS Menu_Food;
+DROP TABLE IF EXISTS User_Votes;
+
+CREATE TABLE DiningHalls (
+    DiningHallID INT AUTO_INCREMENT PRIMARY KEY,
+    DiningHallName VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Menus (
+    MenuID INT AUTO_INCREMENT PRIMARY KEY,
+    DiningHallID INT,
+    MenuType ENUM('Breakfast', 'Lunch', 'Dinner', 'Brunch') NOT NULL,
+    MenuDate DATE NOT NULL,
+    FOREIGN KEY (DiningHallID) REFERENCES DiningHalls(DiningHallID) ON DELETE CASCADE
+);
+
+CREATE TABLE Foods (
+    FoodID INT AUTO_INCREMENT PRIMARY KEY,
+    FoodName VARCHAR(100) NOT NULL,
+    FoodDescription TEXT    
+);
+
+CREATE TABLE Categories (
+    CategoryID INT AUTO_INCREMENT PRIMARY KEY,
+    CategoryName VARCHAR(50) NOT NULL -- "Vegan", "Halal", etc.
+);
+
+CREATE TABLE Food_Category (
+    FoodID INT,
+    CategoryID INT,
+    PRIMARY KEY (FoodID, CategoryID),
+    FOREIGN KEY (FoodID) REFERENCES Foods(FoodID) ON DELETE CASCADE,
+    FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID) ON DELETE CASCADE
+);
+
+CREATE TABLE Users (
+    UserID INT AUTO_INCREMENT PRIMARY KEY,
+    Username VARCHAR(20) NOT NULL UNIQUE,
+    Email VARCHAR(100) NOT NULL UNIQUE,
+    UserPassword VARCHAR(50) NOT NULL -- Technically we should be using hashes?
+);
+
+CREATE TABLE Reviews (
+    ReviewID INT AUTO_INCREMENT PRIMARY KEY,
+    UserID INT,
+    FoodID INT,
+    DiningHallID INT,
+    Rating INT CHECK (Rating >= 1 AND Rating <= 5),
+    ReviewComment VARCHAR(200),
+    ReviewDate DATE DEFAULT (CURRENT_DATE),
+    Upvotes INT DEFAULT 0,
+    Downvotes INT DEFAULT 0,
+    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE,
+    FOREIGN KEY (FoodID) REFERENCES Foods(FoodID) ON DELETE CASCADE,
+    FOREIGN KEY (DiningHallID) REFERENCES DiningHalls(DiningHallID) ON DELETE CASCADE
+);
+
+CREATE TABLE User_Vote (
+	UserID INT,
+	ReviewID INT,
+	VoteType ENUM('up', 'down'),
+	PRIMARY KEY (UserID, ReviewID),
+    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE,
+    FOREIGN KEY (ReviewID) REFERENCES Reviews(ReviewID) ON DELETE CASCADE
+);
+
+CREATE TABLE Roles (
+    RoleID INT AUTO_INCREMENT PRIMARY KEY,
+    RoleName VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE User_Role (
+    UserID INT,
+    RoleID INT,
+    PRIMARY KEY (UserID, RoleID),
+    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE,
+    FOREIGN KEY (RoleID) REFERENCES Roles(RoleID) ON DELETE CASCADE
+);
+
+CREATE TABLE Menu_Food (
+    MenuID INT,
+    FoodID INT,
+    PRIMARY KEY (MenuID, FoodID),
+    FOREIGN KEY (MenuID) REFERENCES Menus(MenuID) ON DELETE CASCADE,
+    FOREIGN KEY (FoodID) REFERENCES Foods(FoodID) ON DELETE CASCADE
+);

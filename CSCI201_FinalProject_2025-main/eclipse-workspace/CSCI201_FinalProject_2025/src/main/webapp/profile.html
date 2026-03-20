@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Profile Page</title>
+	<style>
+		body {
+		  	font-family: Arial, sans-serif;
+		    margin: 0;
+		    background-color: #fff;
+		}
+		
+		.profile-container {
+		    width: 1000px;
+		    margin: 40px auto;
+		    border: 3px solid #990000;
+		    border-radius: 10px;
+		    padding: 20px;
+		    position: relative;
+		    background-color: #f4f4f4;
+		}
+		
+		.profile-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		}
+		
+		#close-btn {
+		    position: absolute;
+		    top: 10px;
+		    right: 15px;
+		    text-decoration: none;
+		    font-size: 25px;
+		    font-weight: bold;
+		    color: #990000;
+		    background-color: transparent;
+		    cursor: pointer;
+		    border: 2px solid #f4f4f4;
+		    transition: color 0.3s;
+		}
+		
+		#close-btn:hover {
+		    color: #700;
+		}
+		
+		.profile-content {
+		    display: flex;
+		    margin-top: 20px;
+		}
+		
+		.left-panel {
+		    width: 40%;
+		    text-align: center;
+		}
+		
+		.avatar {
+		    width: 150px;
+		    height: 150px;
+		    object-fit: cover;
+		    border: 2px solid black;
+		    border-radius: 50%;
+		    display: block;
+		    margin: 0 auto 20px;
+		}
+
+		.info {
+		    margin: 10px 0;
+		    font-size: 18px;
+		}
+		
+		#action-btn {
+		    margin-top: 20px;
+		    padding: 10px 20px;
+		    background: none;
+		    border-radius: 5px;
+		    border: 2px solid #990000;
+		    font-size: 16px;
+		    cursor: pointer;
+		    color: white;
+		    background-color: #990000;
+		}
+		
+		#view-all-btn {
+		    margin-top: 20px;
+		    padding: 10px 20px;
+		    background: none;
+		   	border-radius: 5px;
+		    border: 2px solid #990000;
+		    font-size: 16px;
+		    cursor: pointer;
+		    display: block;
+		    margin: 20px auto 0;
+		    color: white;
+		    background-color: #990000;
+		}
+		
+		.right-panel {
+		    width: 60%;
+		    padding-left: 40px;
+		    margin-right: 40px;
+		}
+		
+		#review {
+		    height: 50px;
+		    border: 2px solid white;
+		    border-radius: 6px;
+		    margin-bottom: 15px;
+		    background-color: white;
+		}
+		
+		.review-card {
+			height: 50px;
+		    border: 2px solid white;
+		    border-radius: 6px;
+		    margin-bottom: 15px;
+		    background-color: white;
+		}
+	</style>
+</head>
+<body>
+    <div class="profile-container">
+        <div class="profile-header">
+            <h2>User Profile</h2>
+            <button id="close-btn">×</button>
+        </div>
+        <div class="profile-content">
+            <div class="left-panel">
+                <img class="avatar" src="empty_pfp.jpg" alt="profile-pic">
+                <p class="info"><strong>Username: </strong><span id="display-username"></span></p>
+                <p class="info"><strong>Email: </strong><span id="display-email"></span></p>
+				<button id="action-btn">Log Out</button>
+            </div>
+            <div class="right-panel">
+                <h3>Past Reviews</h3>
+                <div id="review"></div>
+                <button id="view-all-btn">View All</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/profile.js"></script>
+</body>
+</html>

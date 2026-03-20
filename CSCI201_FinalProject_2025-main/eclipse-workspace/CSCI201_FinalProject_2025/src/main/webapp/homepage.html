@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset = "UTF-8">
+  <title>Dining Halls Overview</title>
+  <link rel="stylesheet" href="homepagestyles.css">
+</head>
+<body>
+
+  <div class="main-container">
+
+    <div class="top-buttons">
+      <button id="reviewbutton" button onclick="createNewReview()">New Review</button>
+      <button id= "profilebutton" button onclick="accessProfile()">Profile</button>
+      <button id="loginbutton" button onclick="window.location.href='login.html'">Login</button>
+      <button id="registerbutton" button onclick="window.location.href='register.html'">Register</button>
+    </div>
+
+    <div class="sidebar">
+      <h2>Dining Halls</h2>
+
+      <button class="dining-button" onclick="loadDiningHall('USC Village Dining Hall')">
+        <h3>Village</h3>
+        <div class="stars" id="Village-stars"></div>
+      </button>
+
+      <button class="dining-button" onclick="loadDiningHall('Parkside Restaurant & Grill')">
+        <h3>Parkside</h3>
+        <div class="stars" id="Parkside-stars"></div>
+      </button>
+
+      <button class="dining-button" onclick="loadDiningHall('Everybody\'s Kitchen')">
+        <h3>EVK</h3>
+        <div class="stars" id="EVK-stars"></div>
+      </button>
+    </div>
+
+    <div class="content">
+      <div class="placeholder">Select a dining hall to view reviews.</div>
+    </div>
+  </div>
+
+<script>
+
+// function to check if we need to display the new review and profile buttons 
+function updatereviewprof(){
+	if(cookie() == ""){
+		// no user logged in, removing the profile and review buttons 
+		reviewbutton.style.display = 'none'; 
+		profilebutton.style.display = 'none'; 
+	}
+}
+
+// function to check if we need to display the register and log in buttons 
+function updateloginregister(){
+	console.log('updating buttons'); 
+	if(cookie() != ""){
+		// removing the login and register buttons from display 
+		loginbutton.style.display = 'none'; 
+		registerbutton.style.display = 'none'; 
+	}
+}
+
+// function to check for a log in cookie 
+function cookie(){
+	  let username = "username="; 
+	  let ca = document.cookie.split(';');
+	  for(let i = 0; i < ca.length; i++){
+		  let c = ca[i]; 
+		  if(c.indexOf(username) === 0){
+			  console.log(c.substring(username.length, c.length)); 
+			  return c.substring(username.length, c.length); 
+		  }
+	  }
+	  return ""; 
+	  
+}
+
+
+let diningData = {};
+
+async function fetchDiningData() {
+	
+  try {
+    const halls = ['USC Village Dining Hall', 'Parkside Restaurant & Grill', 'Everybody\'s Kitchen'];
+    diningData = {}; 
+    const username = cookie();
+
+    for (const hall of halls) {
+      const res = await fetch(`home?action=getReviews&diningHall=${encodeURIComponent(hall)}`);
+      const reviews = await res.json();
+
+      if (!diningData[hall]) {
+        diningData[hall] = {};
+      }
+
+      for (const review of reviews) {
+        const foodName = `${review.foodName}`;
+        if (!diningData[hall][foodName]) {
+          diningData[hall][foodName] = [];
+        }
+        let uV = null;
+        
+        // Sees if a user has already upvoted or downvoted this review.
+        if (username != "") {
+        	const response = await fetch (`getUserVote?username=${username}&reviewID=${review.reviewID}`);
+        	const data = await response.json();
+    		if (data.VoteType != "") {
+    			uV = data.VoteType;
+    		}
+        }
+        
+        diningData[hall][foodName][review.reviewID] = {
+          rating: review.rating,
+          text: review.reviewComment,
+          upvotes: review.upvotes,
+          downvotes: review.downvotes,
+          userVote: uV, 
+          reviewID: review.reviewID,
+          foodID: review.foodID,
+          diningHallID: review.diningHallID
+        }
+        
+      }
+    }
+
+    updateSidebarRatings();
+  } catch (err) {
+    console.error("Failed to fetch dining data:", err);
+  }
+}
+
+function createNewReview() {
+		// directing the logged in user to the review page 
+		  window.location.href = "reviewPage.html";
+}
+
+function accessProfile() {
+		// directing the logged in user to the profile page 
+		 window.location.href = "profile.html";
+}
+
+const contentDiv = document.querySelector(".content");
+
+function calculateOverallRating(hall) {
+  let total = 0, count = 0;
+  for (const food in diningData[hall]) {
+    diningData[hall][food].forEach(review => {
+      total += review.rating;
+      count++;
+    });
+  }
+  return count > 0 ? (total / count) : 0;
+}
+
+function renderStars(rating) {
+  const rounded = Math.round(rating);
+  return "★".repeat(rounded) + "☆".repeat(5 - rounded);
+}
+
+function updateSidebarRatings() {
+  const dining = {
+	"USC Village Dining Hall" : "Village",
+	 "Parkside Restaurant & Grill" : "Parkside",
+	"Everybody's Kitchen": "EVK"
+  }
+  for (const hall in diningData) {
+    const rating = calculateOverallRating(hall);
+    const starsHTML = renderStars(rating);
+    const starElem = document.getElementById(`${dining[hall]}-stars`);
+    if (starElem) starElem.innerHTML = starsHTML;
+  }
+}
+
+function loadDiningHall(hallName) {
+  updateSidebarRatings();
+  const foods = Object.keys(diningData[hallName]);
+  let html = `<h2>${hallName}</h2>`;
+  const avgRating = calculateOverallRating(hallName);
+  html += `<div class="stars">${renderStars(avgRating)}</div>`;
+  html += `<div><strong>Select a food item:</strong></div>`;
+  html += `<div class="food-items">`;
+  foods.forEach(food => {
+	const hall = hallName.replace(/'/g, "\\'");
+    html += `<button class="food-button" onclick="loadFood('${hall}', '${food}')">${food}</button>`;
+  });
+  html += `</div>`;
+  contentDiv.innerHTML = html;
+}
+
+	
+function loadFood(hall, food) {
+
+	hallD = decodeURIComponent(hall);
+	foodD = decodeURIComponent(food);
+	//console.log(`Hall: ${hall}, Food: ${food}`);
+  const reviews = diningData[hallD][foodD].slice().sort((a, b) => (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes));
+  let html = `<h2>${foodD} at ${hallD}</h2>`;
+  html += `<div class="reviews">`;
+  reviews.forEach((review, index) => {
+	  
+    const upActive = review.userVote === "up" ? "active" : "";
+    const downActive = review.userVote === "down" ? "active" : "";
+    html += `
+      <div class="review">
+        <div class="review-stars">${renderStars(review.rating)}</div>
+        <div class="review-header">
+          <div class="review-title">${review.text}</div>
+          <div class="vote" data-hall="${hallD}" data-food="${foodD}" data-review-ID="${review.reviewID}">
+          	<span class="count">${review.upvotes}</span>
+            <button class="vote-btn up ${upActive}">▲</button>
+            <span class="count">${review.downvotes}</span>
+            <button class="vote-btn down ${downActive}">▼</button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  html += `</div>`;
+  contentDiv.innerHTML = html;
+
+  addVoteListeners();
+}
+
+function addVoteListeners() {
+  document.querySelectorAll(".vote").forEach(voteBlock => {
+    const hall = decodeURIComponent(voteBlock.dataset.hall);
+    const food = decodeURIComponent(voteBlock.dataset.food);
+    const reviewID = voteBlock.dataset.reviewId;
+
+    voteBlock.querySelector(".up").addEventListener("click", () => {
+      let review = diningData[hall][food][reviewID];
+      
+      let upvotes = review.upvotes;
+      let downvotes = review.downvotes;
+      let username = cookie();
+      let userVote = review.userVote != null ? review.userVote : "none";
+      
+      fetch (`updateVote?vote=up&reviewId=${reviewID}&username=${username}&voteType=${userVote}`)
+      .then (response => response.json())
+      .then (data => {
+    	  upvotes = data.upvotes,
+    	  downvotes = data.downvotes
+    	  
+          if (review.userVote !== "up") {
+              review.userVote = "up";
+            } else {
+              review.userVote = null;
+            }
+            
+            review.upvotes = upvotes;
+            review.downvotes = downvotes;
+            
+            loadFood(hall, food);
+      })
+      
+    });
+
+    voteBlock.querySelector(".down").addEventListener("click", () => {
+      let review = diningData[hall][food][reviewID];
+      
+      let upvotes = review.upvotes;
+      let downvotes = review.downvotes;
+      let username = cookie();
+      let userVote = review.userVote != null ? review.userVote : "none";
+      
+      fetch (`updateVote?vote=down&reviewId=${reviewID}&username=${username}&voteType=${userVote}`)
+      .then (response => response.json())
+      .then (data => {
+    	  console.log("updateVote Data successfully received: " + data)
+    	  upvotes = data.upvotes,
+    	  downvotes = data.downvotes
+    	  
+          if (review.userVote !== "down") {
+              review.userVote = "down";
+            } else {
+              review.userVote = null;
+            }
+            
+            review.upvotes = upvotes;
+            review.downvotes = downvotes;
+            
+            loadFood(hall, food);
+      })
+      
+    });
+  });
+}
+
+// RELOAD:
+(function initHomepage() {
+  fetchDiningData();
+  updateloginregister();
+  updatereviewprof();
+})();
+</script>
+
+</body>
+</html>

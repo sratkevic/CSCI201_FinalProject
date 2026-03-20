@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>View All Reviews</title>
+	<style>
+		body {
+		  	font-family: Arial, sans-serif;
+		    margin: 0;
+		    background-color: #fff;
+		}
+		
+		.profile-container {
+		    width: 1000px;
+		    margin: 40px auto;
+		    border: 3px solid #990000;
+		    border-radius: 10px;
+		    padding: 20px;
+		    position: relative;
+		    background-color: #f4f4f4;
+		}
+		
+		.profile-header {
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		}
+		
+		#review-close-btn {
+		    position: absolute;
+		    top: 10px;
+		    right: 15px;
+		    text-decoration: none;
+		    font-size: 25px;
+		    font-weight: bold;
+		    color: #990000;
+		    background-color: transparent;
+		    cursor: pointer;
+		    border: 2px solid #f4f4f4;
+		    transition: color 0.3s;
+		}
+		
+		#review-close-btn:hover {
+		    color: #700;
+		}
+		
+		#all-reviews {
+		    height: 50px;
+		    border: 2px solid white;
+		    border-radius: 6px;
+		    margin-bottom: 15px;
+		    background-color: white;
+		}
+		
+		.review-card {
+			background-color: #fff;
+			padding: 15px;
+			margin-bottom: 15px;
+			border-radius: 8px;
+			width: 700px; 
+		}
+		
+		.review-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 8px;
+		}
+		
+		.review-title {
+			font-weight: bold;
+			font-size: 16px;
+		}
+		
+		.review-stars, .stars {
+			color: #FFD700;
+			font-size: 16px;
+		}
+		
+		.vote-btn {
+			background-color: #eee;
+			border: 1px solid #ccc;
+			border-radius: 4px;
+			font-size: 16px;
+			cursor: pointer;
+			padding: 5px 8px;
+			transition: background-color 0.2s, color 0.2s;
+			color: black;
+		}
+		
+		.count {
+			font-weight: bold;
+			margin: 0 8px;
+		}
+		
+		.review-content {
+			font-size: 12px;
+		}
+	</style>
+</head>
+<body>
+            <h2>Past Reviews</h2>
+            <button id="review-close-btn">×</button>
+		<div id="all-reviews"></div>
+    <script src="js/viewAllReviews.js"></script>
+</body>
+</html>
